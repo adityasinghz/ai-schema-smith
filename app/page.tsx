@@ -1,65 +1,184 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Box,
+  Container,
+  TextField,
+  Button,
+  Typography,
+  Paper,
+  Tabs,
+  Tab,
+  CircularProgress,
+  Fade,
+  Alert
+} from '@mui/material';
+import { Send, Database, Server, Code } from 'lucide-react';
+import MermaidChart from './components/MermaidChart';
+import CodeBlock from './components/CodeBlock';
+
+interface ArchitectResponse {
+  mermaidEr: string;
+  mermaidArch: string;
+  sql: string;
+  explanation: string;
+}
 
 export default function Home() {
+  const [idea, setIdea] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<ArchitectResponse | null>(null);
+  const [error, setError] = useState('');
+  const [activeTab, setActiveTab] = useState(0);
+
+  const handleGenerate = async () => {
+    if (!idea.trim()) return;
+
+    setLoading(true);
+    setError('');
+    setResult(null);
+
+    try {
+      const res = await fetch('/api/architect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idea }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to generate design');
+      }
+
+      setResult(data);
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <Container maxWidth="lg" sx={{ py: 8 }}>
+      <Box sx={{ mb: 8, textAlign: 'center' }}>
+        <Typography variant="h1" gutterBottom sx={{
+          background: 'linear-gradient(45deg, #90caf9 30%, #ce93d8 90%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          mb: 2
+        }}>
+          Schema-Smith
+        </Typography>
+        <Typography variant="h5" color="text.secondary" sx={{ mb: 6, fontWeight: 300 }}>
+          The Instant System Architect. From Idea to Production-Ready Design in Seconds.
+        </Typography>
+
+        <Paper
+          elevation={0}
+          sx={{
+            p: 4,
+            maxWidth: 800,
+            mx: 'auto',
+            bgcolor: 'rgba(22, 27, 34, 0.8)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(48, 54, 61, 0.5)'
+          }}
+        >
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            variant="outlined"
+            placeholder="Describe your system (e.g., 'A ride-sharing app like Uber with drivers, passengers, and real-time tracking')"
+            value={idea}
+            onChange={(e) => setIdea(e.target.value)}
+            sx={{ mb: 3 }}
+            InputProps={{
+              sx: { fontSize: '1.1rem' }
+            }}
+          />
+          <Button
+            variant="contained"
+            size="large"
+            endIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Send size={20} />}
+            onClick={handleGenerate}
+            disabled={loading || !idea.trim()}
+            sx={{
+              px: 6,
+              py: 1.5,
+              fontSize: '1.1rem',
+              fontWeight: 600,
+              background: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
+              boxShadow: '0 3px 5px 2px rgba(33, 203, 243, .3)',
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {loading ? 'Architecting...' : 'Generate System'}
+          </Button>
+        </Paper>
+      </Box>
+
+      {error && (
+        <Fade in>
+          <Alert severity="error" sx={{ maxWidth: 800, mx: 'auto', mb: 4 }}>
+            {error}
+          </Alert>
+        </Fade>
+      )}
+
+      {result && (
+        <Fade in timeout={800}>
+          <Box>
+            <Paper sx={{ mb: 4, p: 3, bgcolor: '#161b22', border: '1px solid #30363d' }}>
+              <Typography variant="h6" color="primary" gutterBottom>Architect's Summary</Typography>
+              <Typography color="text.secondary">{result.explanation}</Typography>
+            </Paper>
+
+            <Paper sx={{ bgcolor: 'transparent', boxShadow: 'none' }}>
+              <Tabs
+                value={activeTab}
+                onChange={(_, v) => setActiveTab(v)}
+                centered
+                sx={{ mb: 4 }}
+                textColor="primary"
+                indicatorColor="primary"
+              >
+                <Tab icon={<Database size={20} />} label="Database Schema" iconPosition="start" />
+                <Tab icon={<Code size={20} />} label="SQL Scripts" iconPosition="start" />
+                <Tab icon={<Server size={20} />} label="Infrastructure" iconPosition="start" />
+              </Tabs>
+
+              <Box sx={{ minHeight: 500 }}>
+                {activeTab === 0 && (
+                  <Box>
+                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Database size={20} /> Entity Relationship Diagram
+                    </Typography>
+                    <MermaidChart chart={result.mermaidEr} />
+                  </Box>
+                )}
+                {activeTab === 1 && (
+                  <Box>
+                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Code size={20} /> PostgreSQL Schema
+                    </Typography>
+                    <CodeBlock code={result.sql} language="sql" />
+                  </Box>
+                )}
+                {activeTab === 2 && (
+                  <Box>
+                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Server size={20} /> Cloud Architecture
+                    </Typography>
+                    <MermaidChart chart={result.mermaidArch} />
+                  </Box>
+                )}
+              </Box>
+            </Paper>
+          </Box>
+        </Fade>
+      )}
+    </Container>
   );
 }

@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Schema-Smith: The Instant System Architect
 
-## Getting Started
+Schema-Smith is a powerful AI-driven tool that instantly converts high-level product ideas into professional System Design documents. It generates visual Entity-Relationship (ER) diagrams, Cloud Architecture diagrams, and production-ready SQL schemas in a single pass.
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+-   **One-Shot Architecture**: Type a simple idea (e.g., "Uber Clone"), and get a complete system design in seconds.
+-   **Visual Diagrams**:
+    -   **ER Diagram**: Visualizes database entities and relationships using `mermaid.js`.
+    -   **Cloud Architecture**: Visualizes infrastructure components (Load Balancers, API Gateways, Microservices).
+-   **SQL Scaffolding**: Automatically generates valid PostgreSQL `CREATE TABLE` scripts with Foreign Keys and constraints.
+-   **Structured AI Output**: Uses advanced prompt engineering to force the LLM to return strict JSON, ensuring reliable parsing and rendering.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🛠️ Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+-   **Frontend**: [Next.js 14+](https://nextjs.org/) (App Router), [Material UI (MUI)](https://mui.com/), [Lucide React](https://lucide.dev/)
+-   **Visualization**: [Mermaid.js](https://mermaid.js.org/)
+-   **AI Inference**: [Hugging Face Inference API](https://huggingface.co/docs/huggingface.js/inference/README)
+-   **Model**: `Qwen/Qwen2.5-Coder-32B-Instruct` (SOTA Open Source Coding Model)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📦 Getting Started
 
-## Learn More
+### Prerequisites
 
-To learn more about Next.js, take a look at the following resources:
+-   Node.js 18+
+-   A Hugging Face Access Token (Free)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Installation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1.  **Clone the repository**:
+    ```bash
+    git clone https://github.com/yourusername/schema-smith.git
+    cd schema-smith
+    ```
 
-## Deploy on Vercel
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3.  **Configure Environment**:
+    Create a `.env.local` file in the root directory and add your Hugging Face API key:
+    ```env
+    HF_API_KEY=hf_your_key_here
+    ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4.  **Run the application**:
+    ```bash
+    npm run dev
+    ```
+
+5.  **Open in Browser**:
+    Visit `http://localhost:3000` to start architecting.
+
+## 💡 Usage Examples
+
+To get the best results, try prompts that imply complexity:
+
+-   **"A ride-sharing platform like Uber with real-time tracking, surge pricing, and driver ratings."**
+-   **"An e-commerce system like Amazon with inventory management, order processing, and user reviews."**
+-   **"A project management tool like Jira with recursive sub-tasks, sprints, and user roles."**
+
+## 🔧 Troubleshooting
+
+-   **Diagrams not rendering?**
+    The system includes auto-recovery for common syntax errors (e.g., spaces in IDs), but if a diagram fails, a red error box will display the raw code for debugging.
+-   **API Errors?**
+    Ensure your `HF_API_KEY` is valid and has permission to access the Inference API. If the model is overloaded, wait a few seconds and try again.
+
+## 📄 License
+
+This project is licensed under the MIT License.
